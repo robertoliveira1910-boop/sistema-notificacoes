@@ -1,0 +1,51 @@
+digraph G { graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.4, ranksep=0.8, pad=0.25, bgcolor="white"];
+node [shape=plain, fontname="DejaVu Sans", fontsize=10]; edge [fontname="DejaVu Sans", fontsize=9, color="#333333"];
+SmsNotificationSender [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E3F2FD">
+        <tr><td><b>SmsNotificationSender</b></td></tr><hr/>
+        <tr><td align="left">+ getChannelType(): ChannelType<br align="left"/># createChannel(): NotificationChannel<br align="left"/></td></tr>
+      </table>>];
+MetricsListener [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F5E9">
+        <tr><td><b>MetricsListener</b></td></tr><hr/>
+        <tr><td align="left">- sent: Map&lt;ChannelType, Integer&gt;<br align="left"/>- failed: Map&lt;ChannelType, Integer&gt;<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ onDelivery(result: DeliveryResult): void<br align="left"/>+ getSent(type: ChannelType): int<br align="left"/>+ getFailed(type: ChannelType): int<br align="left"/>+ summary(): String<br align="left"/></td></tr>
+      </table>>];
+EmailNotificationSender [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E3F2FD">
+        <tr><td><b>EmailNotificationSender</b></td></tr><hr/>
+        <tr><td align="left">+ getChannelType(): ChannelType<br align="left"/># createChannel(): NotificationChannel<br align="left"/></td></tr>
+      </table>>];
+NotificationSender [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E3F2FD">
+        <tr><td>«abstract»<br/><b><i>NotificationSender</i></b></td></tr><hr/>
+        <tr><td align="left"> <br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ getChannelType(): ChannelType  {abstract}<br align="left"/># createChannel(): NotificationChannel  {abstract}<br align="left"/>+ send(n: Notification): DeliveryResult  {final}<br align="left"/></td></tr>
+      </table>>];
+NotificationService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E1">
+        <tr><td><b>NotificationService</b></td></tr><hr/>
+        <tr><td align="left">- senders: Map&lt;ChannelType, NotificationSender&gt;<br align="left"/>- listeners: List&lt;DeliveryListener&gt;<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ registerSender(sender: NotificationSender): void<br align="left"/>+ subscribe(listener: DeliveryListener): void<br align="left"/>+ unsubscribe(listener: DeliveryListener): void<br align="left"/>+ dispatch(n: Notification): DeliveryResult<br align="left"/>- publish(result: DeliveryResult): void<br align="left"/></td></tr>
+      </table>>];
+ConsoleAuditListener [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F5E9">
+        <tr><td><b>ConsoleAuditListener</b></td></tr><hr/>
+        <tr><td align="left">+ onDelivery(result: DeliveryResult): void<br align="left"/></td></tr>
+      </table>>];
+NotificationChannel [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3E5F5"><tr><td>«interface»<br/><b>NotificationChannel</b></td></tr></table>>];
+DeliveryListener [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F5E9">
+        <tr><td>«interface»<br/><b>DeliveryListener</b></td></tr><hr/>
+        <tr><td align="left">+ onDelivery(result: DeliveryResult): void<br align="left"/></td></tr>
+      </table>>];
+PushNotificationSender [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E3F2FD">
+        <tr><td><b>PushNotificationSender</b></td></tr><hr/>
+        <tr><td align="left">+ getChannelType(): ChannelType<br align="left"/># createChannel(): NotificationChannel<br align="left"/></td></tr>
+      </table>>];
+DeliveryResult [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFFFFF"><tr><td><b>DeliveryResult</b></td></tr></table>>];
+EmailNotificationSender -> NotificationSender [arrowhead=onormal, style=solid];
+SmsNotificationSender -> NotificationSender [arrowhead=onormal, style=solid];
+PushNotificationSender -> NotificationSender [arrowhead=onormal, style=solid];
+ConsoleAuditListener -> DeliveryListener [arrowhead=onormal, style=dashed];
+MetricsListener -> DeliveryListener [arrowhead=onormal, style=dashed];
+NotificationService -> NotificationSender [arrowhead=vee, arrowtail=odiamond, dir=both, taillabel="1", headlabel="0..*", labelfontsize=8];
+NotificationService -> DeliveryListener [arrowhead=vee, arrowtail=odiamond, dir=both, taillabel="1", headlabel="0..*", labelfontsize=8];
+NotificationSender -> NotificationChannel [arrowhead=vee, style=dashed, label="«create»"];
+NotificationSender -> DeliveryResult [arrowhead=vee, style=dashed];
+NotificationService -> DeliveryResult [arrowhead=vee, style=dashed];
+DeliveryListener -> DeliveryResult [arrowhead=vee, style=dashed];
+}

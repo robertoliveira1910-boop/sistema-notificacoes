@@ -1,0 +1,56 @@
+digraph G { graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.4, ranksep=0.8, pad=0.25, bgcolor="white"];
+node [shape=plain, fontname="DejaVu Sans", fontsize=10]; edge [fontname="DejaVu Sans", fontsize=9, color="#333333"];
+subgraph cluster_0 { label="service"; style=dashed; color="#888888"; fontsize=11;
+NotificationService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFF8E1"><tr><td><b>NotificationService</b></td></tr></table>>];
+}
+subgraph cluster_1 { label="factory"; style=dashed; color="#888888"; fontsize=11;
+NotificationSender [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E3F2FD"><tr><td>«abstract»<br/><b><i>NotificationSender</i></b></td></tr></table>>];
+EmailNotificationSender [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E3F2FD"><tr><td><b>EmailNotificationSender</b></td></tr></table>>];
+SmsNotificationSender [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E3F2FD"><tr><td><b>SmsNotificationSender</b></td></tr></table>>];
+PushNotificationSender [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E3F2FD"><tr><td><b>PushNotificationSender</b></td></tr></table>>];
+}
+subgraph cluster_2 { label="observer"; style=dashed; color="#888888"; fontsize=11;
+DeliveryListener [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E8F5E9"><tr><td>«interface»<br/><b>DeliveryListener</b></td></tr></table>>];
+ConsoleAuditListener [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E8F5E9"><tr><td><b>ConsoleAuditListener</b></td></tr></table>>];
+MetricsListener [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#E8F5E9"><tr><td><b>MetricsListener</b></td></tr></table>>];
+}
+subgraph cluster_3 { label="channel"; style=dashed; color="#888888"; fontsize=11;
+NotificationChannel [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3E5F5"><tr><td>«interface»<br/><b>NotificationChannel</b></td></tr></table>>];
+EmailChannel [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3E5F5"><tr><td><b>EmailChannel</b></td></tr></table>>];
+SmsChannel [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3E5F5"><tr><td><b>SmsChannel</b></td></tr></table>>];
+PushChannel [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#F3E5F5"><tr><td><b>PushChannel</b></td></tr></table>>];
+SmtpClient [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#EEEEEE"><tr><td>«external»<br/><b>SmtpClient</b></td></tr></table>>];
+SmsGatewayClient [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#EEEEEE"><tr><td>«external»<br/><b>SmsGatewayClient</b></td></tr></table>>];
+PushProviderClient [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#EEEEEE"><tr><td>«external»<br/><b>PushProviderClient</b></td></tr></table>>];
+}
+subgraph cluster_4 { label="domain / exception"; style=dashed; color="#888888"; fontsize=11;
+Notification [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFFFFF"><tr><td><b>Notification</b></td></tr></table>>];
+Recipient [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFFFFF"><tr><td>«record»<br/><b>Recipient</b></td></tr></table>>];
+DeliveryResult [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFFFFF"><tr><td><b>DeliveryResult</b></td></tr></table>>];
+ChannelType [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFFFFF"><tr><td>«enumeration»<br/><b>ChannelType</b></td></tr></table>>];
+DeliveryStatus [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFFFFF"><tr><td>«enumeration»<br/><b>DeliveryStatus</b></td></tr></table>>];
+DeliveryException [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFFFFF"><tr><td><b>DeliveryException</b></td></tr></table>>];
+}
+EmailNotificationSender -> NotificationSender [arrowhead=onormal, style=solid];
+SmsNotificationSender -> NotificationSender [arrowhead=onormal, style=solid];
+PushNotificationSender -> NotificationSender [arrowhead=onormal, style=solid];
+EmailChannel -> NotificationChannel [arrowhead=onormal, style=dashed];
+SmsChannel -> NotificationChannel [arrowhead=onormal, style=dashed];
+PushChannel -> NotificationChannel [arrowhead=onormal, style=dashed];
+ConsoleAuditListener -> DeliveryListener [arrowhead=onormal, style=dashed];
+MetricsListener -> DeliveryListener [arrowhead=onormal, style=dashed];
+EmailChannel -> SmtpClient [arrowhead=vee, arrowtail=diamond, dir=both, taillabel="1", headlabel="1", labelfontsize=8];
+SmsChannel -> SmsGatewayClient [arrowhead=vee, arrowtail=diamond, dir=both, taillabel="1", headlabel="1", labelfontsize=8];
+PushChannel -> PushProviderClient [arrowhead=vee, arrowtail=diamond, dir=both, taillabel="1", headlabel="1", labelfontsize=8];
+NotificationService -> NotificationSender [arrowhead=vee, arrowtail=odiamond, dir=both, taillabel="1", headlabel="0..*", labelfontsize=8];
+NotificationService -> DeliveryListener [arrowhead=vee, arrowtail=odiamond, dir=both, taillabel="1", headlabel="0..*", labelfontsize=8];
+Notification -> Recipient [arrowhead=vee, headlabel="1", taillabel="*", labelfontsize=8];
+Notification -> ChannelType [arrowhead=vee];
+DeliveryResult -> DeliveryStatus [arrowhead=vee];
+DeliveryResult -> ChannelType [arrowhead=vee];
+NotificationSender -> NotificationChannel [arrowhead=vee, style=dashed, label="«create»"];
+NotificationSender -> DeliveryResult [arrowhead=vee, style=dashed];
+NotificationService -> DeliveryResult [arrowhead=vee, style=dashed];
+NotificationChannel -> DeliveryException [arrowhead=vee, style=dashed, label="«throws»"];
+DeliveryListener -> DeliveryResult [arrowhead=vee, style=dashed];
+}

@@ -1,0 +1,29 @@
+=== Sistema de Notificações: prova de conceito (Factory Method) ===
+
+1) E-mail para Maria (válido)
+   [SMTP] Para: maria@email.com | Assunto: Matrícula confirmada
+   [AUDITORIA] #77174da1 | E-mail | SENT   | Entregue via E-mail
+
+2) SMS para Maria (válido)
+   [SMS-GATEWAY] Número: 88999990000 | Texto: Sua prova será na sexta-feira.
+   [AUDITORIA] #d3ea5715 | SMS    | SENT   | Entregue via SMS
+
+3) Push para Maria (válido)
+   [PUSH-PROVIDER] Token: TOKEN-ABC-123 | Payload: {body=Sua nota foi publicada., title=Nova nota}
+   [AUDITORIA] #2da1361f | Push   | SENT   | Entregue via Push
+
+4) E-mail para João (endereço inválido)
+   [SMTP] Para: joao-sem-arroba | Assunto: Boas-vindas
+   [AUDITORIA] #873cdcb8 | E-mail | FAILED | Servidor SMTP recusou a mensagem (código 550)
+
+5) SMS para João (sem telefone)
+   [AUDITORIA] #0afc468c | SMS    | FAILED | Destinatário sem telefone cadastrado
+
+6) Push para João (token inválido)
+   [PUSH-PROVIDER] Token: INVALID-TOKEN | Payload: {body=Teste., title=Aviso}
+   [AUDITORIA] #e35a4503 | Push   | FAILED | Provedor de push recusou a mensagem: Token de dispositivo inválido
+
+=== Métricas (Observer) ===
+   E-mail -> enviadas: 1 | falhas: 1
+   SMS    -> enviadas: 1 | falhas: 1
+   Push   -> enviadas: 1 | falhas: 1

@@ -1,0 +1,43 @@
+digraph G { graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.4, ranksep=0.8, pad=0.25, bgcolor="white"];
+node [shape=plain, fontname="DejaVu Sans", fontsize=10]; edge [fontname="DejaVu Sans", fontsize=9, color="#333333"];
+SmsChannel [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3E5F5">
+        <tr><td><b>SmsChannel</b></td></tr><hr/>
+        <tr><td align="left">- gateway: SmsGatewayClient<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ getType(): ChannelType<br align="left"/>+ deliver(n: Notification): void<br align="left"/></td></tr>
+      </table>>];
+NotificationChannel [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3E5F5">
+        <tr><td>«interface»<br/><b>NotificationChannel</b></td></tr><hr/>
+        <tr><td align="left">+ getType(): ChannelType<br align="left"/>+ deliver(n: Notification): void<br align="left"/></td></tr>
+      </table>>];
+SmtpClient [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEEEEE">
+        <tr><td>«external»<br/><b>SmtpClient</b></td></tr><hr/>
+        <tr><td align="left">+ sendMail(to: String, subject: String, body: String): int<br align="left"/></td></tr>
+      </table>>];
+EmailChannel [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3E5F5">
+        <tr><td><b>EmailChannel</b></td></tr><hr/>
+        <tr><td align="left">- smtpClient: SmtpClient<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ getType(): ChannelType<br align="left"/>+ deliver(n: Notification): void<br align="left"/></td></tr>
+      </table>>];
+SmsGatewayClient [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEEEEE">
+        <tr><td>«external»<br/><b>SmsGatewayClient</b></td></tr><hr/>
+        <tr><td align="left">+ MAX_LENGTH: int {static, final}<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ postMessage(phoneNumber: String, text: String): boolean<br align="left"/></td></tr>
+      </table>>];
+PushChannel [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3E5F5">
+        <tr><td><b>PushChannel</b></td></tr><hr/>
+        <tr><td align="left">- provider: PushProviderClient<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ getType(): ChannelType<br align="left"/>+ deliver(n: Notification): void<br align="left"/></td></tr>
+      </table>>];
+PushProviderClient [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEEEEE">
+        <tr><td>«external»<br/><b>PushProviderClient</b></td></tr><hr/>
+        <tr><td align="left">+ pushToDevice(token: String, payload: Map&lt;String,String&gt;): void<br align="left"/></td></tr>
+      </table>>];
+DeliveryException [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#FFFFFF"><tr><td><b>DeliveryException</b></td></tr></table>>];
+EmailChannel -> NotificationChannel [arrowhead=onormal, style=dashed];
+SmsChannel -> NotificationChannel [arrowhead=onormal, style=dashed];
+PushChannel -> NotificationChannel [arrowhead=onormal, style=dashed];
+EmailChannel -> SmtpClient [arrowhead=vee, arrowtail=diamond, dir=both, taillabel="1", headlabel="1", labelfontsize=8];
+SmsChannel -> SmsGatewayClient [arrowhead=vee, arrowtail=diamond, dir=both, taillabel="1", headlabel="1", labelfontsize=8];
+PushChannel -> PushProviderClient [arrowhead=vee, arrowtail=diamond, dir=both, taillabel="1", headlabel="1", labelfontsize=8];
+NotificationChannel -> DeliveryException [arrowhead=vee, style=dashed, label="«throws»"];
+}

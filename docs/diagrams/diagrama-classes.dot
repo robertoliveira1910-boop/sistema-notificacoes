@@ -1,0 +1,178 @@
+digraph G {
+  graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.35, ranksep=0.9, compound=true, pad=0.3, bgcolor="white"];
+  node  [shape=plain, fontname="DejaVu Sans", fontsize=10];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#333333"];
+
+  /* ===== service ===== */
+  subgraph cluster_service { label="service"; style="dashed"; color="#888888"; fontsize=11;
+    NotificationService [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF8E1">
+        <tr><td><b>NotificationService</b></td></tr><hr/>
+        <tr><td align="left">- senders: Map&lt;ChannelType, NotificationSender&gt;<br align="left"/>- listeners: List&lt;DeliveryListener&gt;<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ registerSender(sender: NotificationSender): void<br align="left"/>+ subscribe(listener: DeliveryListener): void<br align="left"/>+ unsubscribe(listener: DeliveryListener): void<br align="left"/>+ dispatch(n: Notification): DeliveryResult<br align="left"/>- publish(result: DeliveryResult): void<br align="left"/></td></tr>
+      </table>>];
+  }
+
+  /* ===== factory ===== */
+  subgraph cluster_factory { label="factory  (Factory Method)"; style="dashed"; color="#888888"; fontsize=11;
+    NotificationSender [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E3F2FD">
+        <tr><td>«abstract»<br/><b><i>NotificationSender</i></b></td></tr><hr/>
+        <tr><td align="left"> <br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ getChannelType(): ChannelType  {abstract}<br align="left"/># createChannel(): NotificationChannel  {abstract}<br align="left"/>+ send(n: Notification): DeliveryResult  {final}<br align="left"/></td></tr>
+      </table>>];
+    EmailNotificationSender [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E3F2FD">
+        <tr><td><b>EmailNotificationSender</b></td></tr><hr/>
+        <tr><td align="left">+ getChannelType(): ChannelType<br align="left"/># createChannel(): NotificationChannel<br align="left"/></td></tr>
+      </table>>];
+    SmsNotificationSender [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E3F2FD">
+        <tr><td><b>SmsNotificationSender</b></td></tr><hr/>
+        <tr><td align="left">+ getChannelType(): ChannelType<br align="left"/># createChannel(): NotificationChannel<br align="left"/></td></tr>
+      </table>>];
+    PushNotificationSender [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E3F2FD">
+        <tr><td><b>PushNotificationSender</b></td></tr><hr/>
+        <tr><td align="left">+ getChannelType(): ChannelType<br align="left"/># createChannel(): NotificationChannel<br align="left"/></td></tr>
+      </table>>];
+  }
+
+  /* ===== observer ===== */
+  subgraph cluster_observer { label="observer  (Observer)"; style="dashed"; color="#888888"; fontsize=11;
+    DeliveryListener [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F5E9">
+        <tr><td>«interface»<br/><b>DeliveryListener</b></td></tr><hr/>
+        <tr><td align="left">+ onDelivery(result: DeliveryResult): void<br align="left"/></td></tr>
+      </table>>];
+    ConsoleAuditListener [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F5E9">
+        <tr><td><b>ConsoleAuditListener</b></td></tr><hr/>
+        <tr><td align="left">+ onDelivery(result: DeliveryResult): void<br align="left"/></td></tr>
+      </table>>];
+    MetricsListener [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F5E9">
+        <tr><td><b>MetricsListener</b></td></tr><hr/>
+        <tr><td align="left">- sent: Map&lt;ChannelType, Integer&gt;<br align="left"/>- failed: Map&lt;ChannelType, Integer&gt;<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ onDelivery(result: DeliveryResult): void<br align="left"/>+ getSent(type: ChannelType): int<br align="left"/>+ getFailed(type: ChannelType): int<br align="left"/>+ summary(): String<br align="left"/></td></tr>
+      </table>>];
+  }
+
+  /* ===== channel ===== */
+  subgraph cluster_channel { label="channel  (Adapter)"; style="dashed"; color="#888888"; fontsize=11;
+    NotificationChannel [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3E5F5">
+        <tr><td>«interface»<br/><b>NotificationChannel</b></td></tr><hr/>
+        <tr><td align="left">+ getType(): ChannelType<br align="left"/>+ deliver(n: Notification): void<br align="left"/></td></tr>
+      </table>>];
+    EmailChannel [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3E5F5">
+        <tr><td><b>EmailChannel</b></td></tr><hr/>
+        <tr><td align="left">- smtpClient: SmtpClient<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ getType(): ChannelType<br align="left"/>+ deliver(n: Notification): void<br align="left"/></td></tr>
+      </table>>];
+    SmsChannel [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3E5F5">
+        <tr><td><b>SmsChannel</b></td></tr><hr/>
+        <tr><td align="left">- gateway: SmsGatewayClient<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ getType(): ChannelType<br align="left"/>+ deliver(n: Notification): void<br align="left"/></td></tr>
+      </table>>];
+    PushChannel [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3E5F5">
+        <tr><td><b>PushChannel</b></td></tr><hr/>
+        <tr><td align="left">- provider: PushProviderClient<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ getType(): ChannelType<br align="left"/>+ deliver(n: Notification): void<br align="left"/></td></tr>
+      </table>>];
+    SmtpClient [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEEEEE">
+        <tr><td>«external»<br/><b>SmtpClient</b></td></tr><hr/>
+        <tr><td align="left">+ sendMail(to: String, subject: String, body: String): int<br align="left"/></td></tr>
+      </table>>];
+    SmsGatewayClient [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEEEEE">
+        <tr><td>«external»<br/><b>SmsGatewayClient</b></td></tr><hr/>
+        <tr><td align="left">+ MAX_LENGTH: int {static, final}<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ postMessage(phoneNumber: String, text: String): boolean<br align="left"/></td></tr>
+      </table>>];
+    PushProviderClient [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EEEEEE">
+        <tr><td>«external»<br/><b>PushProviderClient</b></td></tr><hr/>
+        <tr><td align="left">+ pushToDevice(token: String, payload: Map&lt;String,String&gt;): void<br align="left"/></td></tr>
+      </table>>];
+  }
+
+  /* ===== domain ===== */
+  subgraph cluster_domain { label="domain / exception"; style="dashed"; color="#888888"; fontsize=11;
+    Notification [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+        <tr><td><b>Notification</b></td></tr><hr/>
+        <tr><td align="left">- id: UUID<br align="left"/>- recipient: Recipient<br align="left"/>- subject: String<br align="left"/>- message: String<br align="left"/>- channelType: ChannelType<br align="left"/>- createdAt: Instant<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ getId(): UUID<br align="left"/>+ getRecipient(): Recipient<br align="left"/>+ getSubject(): String<br align="left"/>+ getMessage(): String<br align="left"/>+ getChannelType(): ChannelType<br align="left"/>+ getCreatedAt(): Instant<br align="left"/></td></tr>
+      </table>>];
+    Recipient [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+        <tr><td>«record»<br/><b>Recipient</b></td></tr><hr/>
+        <tr><td align="left">name: String<br align="left"/>email: String<br align="left"/>phone: String<br align="left"/>deviceToken: String<br align="left"/></td></tr>
+      </table>>];
+    DeliveryResult [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+        <tr><td><b>DeliveryResult</b></td></tr><hr/>
+        <tr><td align="left">- notificationId: UUID<br align="left"/>- channelType: ChannelType<br align="left"/>- status: DeliveryStatus<br align="left"/>- detail: String<br align="left"/>- timestamp: Instant<br align="left"/></td></tr><hr/>
+        <tr><td align="left">+ success(n: Notification, detail: String): DeliveryResult  {static}<br align="left"/>+ failure(n: Notification, detail: String): DeliveryResult  {static}<br align="left"/>+ isSuccess(): boolean<br align="left"/></td></tr>
+      </table>>];
+    ChannelType [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+        <tr><td>«enumeration»<br/><b>ChannelType</b></td></tr><hr/>
+        <tr><td align="left">EMAIL<br align="left"/>SMS<br align="left"/>PUSH<br align="left"/></td></tr><hr/>
+        <tr><td align="left">- label: String<br align="left"/>+ getLabel(): String<br align="left"/></td></tr>
+      </table>>];
+    DeliveryStatus [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+        <tr><td>«enumeration»<br/><b>DeliveryStatus</b></td></tr><hr/>
+        <tr><td align="left">SENT<br align="left"/>FAILED<br align="left"/></td></tr>
+      </table>>];
+    DeliveryException [label=<
+      <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+        <tr><td><b>DeliveryException</b></td></tr><hr/>
+        <tr><td align="left">+ DeliveryException(message: String)<br align="left"/>+ DeliveryException(message: String, cause: Throwable)<br align="left"/></td></tr>
+      </table>>];
+  }
+
+  /* ===== Herança (triângulo vazio, linha cheia) ===== */
+  edge [arrowhead=onormal, style=solid];
+  EmailNotificationSender -> NotificationSender;
+  SmsNotificationSender   -> NotificationSender;
+  PushNotificationSender  -> NotificationSender;
+
+  /* ===== Realização (triângulo vazio, linha tracejada) ===== */
+  edge [arrowhead=onormal, style=dashed];
+  EmailChannel -> NotificationChannel;
+  SmsChannel   -> NotificationChannel;
+  PushChannel  -> NotificationChannel;
+  ConsoleAuditListener -> DeliveryListener;
+  MetricsListener      -> DeliveryListener;
+
+  /* ===== Composição (losango preenchido no todo) ===== */
+  edge [arrowhead=vee, arrowtail=diamond, dir=both, style=solid];
+  EmailChannel -> SmtpClient         [taillabel="1", headlabel="1", labelfontsize=8];
+  SmsChannel   -> SmsGatewayClient   [taillabel="1", headlabel="1", labelfontsize=8];
+  PushChannel  -> PushProviderClient [taillabel="1", headlabel="1", labelfontsize=8];
+
+  /* ===== Agregação (losango vazio no todo) ===== */
+  edge [arrowhead=vee, arrowtail=odiamond, dir=both, style=solid];
+  NotificationService -> NotificationSender [taillabel="1", headlabel="0..*", labelfontsize=8];
+  NotificationService -> DeliveryListener   [taillabel="1", headlabel="0..*", labelfontsize=8];
+
+  /* ===== Associação ===== */
+  edge [arrowhead=vee, dir=forward, arrowtail=none, style=solid];
+  Notification   -> Recipient      [headlabel="1", taillabel="*", labelfontsize=8];
+  Notification   -> ChannelType    [constraint=false];
+  DeliveryResult -> DeliveryStatus [constraint=false];
+  DeliveryResult -> ChannelType    [constraint=false];
+
+  /* ===== Dependência (seta tracejada) ===== */
+  edge [arrowhead=vee, style=dashed, dir=forward];
+  NotificationSender -> NotificationChannel [label="«create»", constraint=true];
+  NotificationSender -> DeliveryResult      [constraint=false];
+  NotificationChannel -> DeliveryException  [label="«throws»", constraint=false];
+}
